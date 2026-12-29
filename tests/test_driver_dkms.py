@@ -41,6 +41,17 @@ class DkmsVersionReport(unittest.TestCase):
                 f'mediatek-mt7927, 2.16, {KERNEL}, x86_64: installed']
         self.assertEqual(check_status('\n'.join(rows)), 'OK (v2.16, installed)')
 
+    def test_weak_install_for_current_kernel(self):
+        old = 'mediatek-mt7927/2.11, 6.17.0-29-generic, x86_64: installed'
+        for module in ['mediatek-mt7927/2.19', 'mediatek-mt7927, 2.19']:
+            with self.subTest(module=module):
+                weak = f'{module}, {KERNEL}, x86_64: installed-weak from 7.4.0-1'
+                self.assertEqual(check_status(f'{old}\n{weak}'), 'OK (v2.19, installed)')
+
+    def test_weak_install_source_is_not_the_target_kernel(self):
+        row = f'mediatek-mt7927/2.19, 7.4.0-1, x86_64: installed-weak from {KERNEL}'
+        self.assertEqual(check_status(row), f'FAIL (installed for different kernel (not {KERNEL}))')
+
     def test_similar_kernel_name_does_not_match(self):
         for other in ['17.0.0-38-generic', '7x0x0-38-generic', '7.0.0-38-generic-extra']:
             with self.subTest(other=other):

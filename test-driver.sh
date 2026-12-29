@@ -114,7 +114,7 @@ check_dkms() {
 	# in field 3 when split on slash or comma. Select the version from that
 	# exact installed row, not an older kernel's first entry in the tree.
 	ver="$(printf '%s\n' "$status" | awk -F '[/,][[:space:]]*' -v kernel="$current_kernel" '
-		!found && $1 == "mediatek-mt7927" && $3 == kernel && $4 ~ /: installed([[:space:]]|$)/ {
+		!found && $1 == "mediatek-mt7927" && $3 == kernel && $4 ~ /: installed(-weak)?([[:space:]]|$)/ {
 			print $2
 			found = 1
 		}')"
